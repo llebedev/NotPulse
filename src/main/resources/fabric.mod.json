@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "pulsecps",
+  "version": "${version}",
+  "name": "NotPulse",
+  "description": "Hockey HUD, match tools, player tips and custom sticks. CPS sharing with cps.shimsk.ru and the PHL league are optional.",
+  "authors": ["Pulse CPS contributors", "F1xASASASA (original CPS Limiter)"],
+  "license": "MIT",
+  "icon": "assets/pulsecps/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["io.github.pulsecps.PulseClient"],
+    "voicechat": ["io.github.pulsecps.PhlVoicePlugin"],
+    "modmenu": ["io.github.pulsecps.MenuIntegration"]
+  },
+  "mixins": [{"config":"pulsecps.client.mixins.json","environment":"client"}],
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "minecraft": "26.3",
+    "java": ">=25",
+    "fabric-api": ">=0.161.0"
+  },
+  "suggests": {"modmenu": ">=21.0.0", "voicechat": "*", "flashback": "*"}
+}

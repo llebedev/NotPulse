@@ -1,0 +1,46 @@
+# NotPulse
+
+A client-side ice hockey mod for Minecraft Java 26.3 on Fabric. Follow a match, customize your stick and check your click rate. The rink is part of your world. The mod does not build an arena or replace Minecraft server physics.
+
+[Privacy / Конфиденциальность](PRIVACY.md) · [Sound sources](AUDIO.md) · [License](LICENSE)
+
+## Getting started
+
+Install Java 25, Fabric Loader 0.19.5 or later and Fabric API for Minecraft 26.3 (tested with 0.169.0+26.3). Copy **one** NotPulse client JAR to your profile’s mods folder. Remove previous NotPulse or Pulse CPS JARs. Install future versions manually. This client contains no self-updater or phone integration.
+
+| Key | Full client |
+| --- | --- |
+| Home | Open PHL. Select Stick to customize a stone sword. League registration is optional. |
+| End | HUD settings. Open Server, enable CPS sharing and save if you want to exchange click rates. |
+| K | Toggle other players’ CPS numbers locally. This does not change your sharing preference. |
+| I | Start or exit the cinematic puck camera. |
+| J | Toggle the boat outline. Check your server’s rules before enabling visual aids. |
+| V | Inspect your stick. |
+| Z / M | Tip a player or reply to a tip during a PHL match. |
+| N | Skip a goal replay. |
+
+**Lite** only provides the CPS display and related controls. Press End to choose whether to exchange CPS and K to hide or show other players’ numbers. Both editions start with CPS sharing disabled, including when migrating from builds that required sharing. You can play multiplayer without it. A rhythm warning may be wrong and does not establish cheating.
+
+PHL uses a shared service at cps.shimsk.ru. Referees control the clock and record goals. Scorekeepers assign scorers. Team artwork, audio, tips, player profiles, votes, the item market, cosmetic cases and spectator predictions use the league service. Coins are in-game units. No Minecraft server plugin is required for the PHL interface. Mod Menu, Flashback and Simple Voice Chat are optional integrations.
+
+## Cinematic camera
+
+Set the center in Ice map or use the current match’s rink. Stand near the rink, press **I** and move the mouse to adjust the shot. Press **I** again to return. The camera follows an unoccupied, visible boat on the 53 × 29 rink. It varies height and angle, tests paths against block collisions and considers players blocking the shot. It moves the local viewpoint without moving the player. It can lose the puck behind obstructions.
+
+Outside vanilla spectator mode, the camera is also available from the stands. Active roster players cannot use it outside spectator mode during their match. In non-spectator mode the camera rejects low viewpoints inside the rink. You must stay within 68 blocks of the center in the correct dimension. The camera checks the match and rink and stops if they change. It is unavailable during replay playback. This is a client-side restriction. Use it only where permitted.
+
+## По-русски
+
+**Home** открывает PHL, **End** открывает настройки. Обмен CPS выключен. Для включения откройте «Сервер», включите передачу и нажмите «Сохранить». Чтобы отключить передачу, снимите переключатель и сохраните. В Lite нажмите **End** и выберите нужное действие. Лига подключается отдельно.
+
+**Камера шайбы** работает на площадке 53 × 29. В «Карте льда» задайте центр или используйте поле матча. Нажмите **I** на трибуне, мышью подберите ракурс. Камера плавно меняет высоту, учитывает препятствия и игроков. Для выхода снова нажмите **I**. Персонаж остаётся на месте. Камера доступна с трибун в обычном режиме, если вы не в составе активного матча. Режим наблюдателя Minecraft также поддерживается. Уточните правила сервера перед включением.
+
+## Build from source
+
+Use a JDK 25 installation. Run `./gradlew build` on Linux or macOS and `.\gradlew.bat build` on Windows. The first build downloads dependencies. Artifacts appear in `build/libs`. The client files are `notpulse-2.49.0+26.3.jar` and `notpulse-lite-2.49.0+26.3.jar`. The separate observer artifact is for server owners and is not required by either client.
+
+This repository contains client and observer source, build scripts and tests. The hosted league backend, production configuration, player data and credentials are excluded.
+
+## Credits
+
+Based on [CPS Limiter by F1xASASASA](https://github.com/F1xASASASA/cps_limiter) under MIT. Onest uses [SIL OFL 1.1](src/main/resources/assets/pulsecps/fonts/Onest-OFL.txt). ArenaClock provides the external clock integration. AI assisted substantially with the implementation, interface copy, translation and development of game effects, including generation of the tip sound. No live AI service is needed to play.

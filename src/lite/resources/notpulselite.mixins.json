@@ -1,0 +1,18 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "io.github.pulsecps.mixin",
+  "plugin": "io.github.pulsecps.ReplayMixins",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "LiteMouseMixin",
+    "AvatarMixin",
+    "SdlTimeMixin",
+    "FlashRecordMixin",
+    "FlashZipMixin",
+    "ReplayWriteMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

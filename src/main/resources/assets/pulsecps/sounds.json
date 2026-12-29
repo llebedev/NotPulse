@@ -1,0 +1,188 @@
+{
+  "phl.tip": { "sounds": ["pulsecps:phl/tip"] },
+  "phl.kit0_0": {
+    "sounds": [
+      "pulsecps:phl/kit0_0"
+    ]
+  },
+  "phl.kit0_1": {
+    "sounds": [
+      "pulsecps:phl/kit0_1"
+    ]
+  },
+  "phl.kit0_2": {
+    "sounds": [
+      "pulsecps:phl/kit0_2"
+    ]
+  },
+  "phl.kit0_3": {
+    "sounds": [
+      "pulsecps:phl/kit0_3"
+    ]
+  },
+  "phl.kit1_0": {
+    "sounds": [
+      "pulsecps:phl/kit1_0"
+    ]
+  },
+  "phl.kit1_1": {
+    "sounds": [
+      "pulsecps:phl/kit1_1"
+    ]
+  },
+  "phl.kit1_2": {
+    "sounds": [
+      "pulsecps:phl/kit1_2"
+    ]
+  },
+  "phl.kit1_3": {
+    "sounds": [
+      "pulsecps:phl/kit1_3"
+    ]
+  },
+  "phl.kit2_0": {
+    "sounds": [
+      "pulsecps:phl/kit2_0"
+    ]
+  },
+  "phl.kit2_1": {
+    "sounds": [
+      "pulsecps:phl/kit2_1"
+    ]
+  },
+  "phl.kit2_2": {
+    "sounds": [
+      "pulsecps:phl/kit2_2"
+    ]
+  },
+  "phl.kit2_3": {
+    "sounds": [
+      "pulsecps:phl/kit2_3"
+    ]
+  },
+  "phl.kit3_0": {
+    "sounds": [
+      "pulsecps:phl/kit3_0"
+    ]
+  },
+  "phl.kit3_1": {
+    "sounds": [
+      "pulsecps:phl/kit3_1"
+    ]
+  },
+  "phl.kit3_2": {
+    "sounds": [
+      "pulsecps:phl/kit3_2"
+    ]
+  },
+  "phl.kit3_3": {
+    "sounds": [
+      "pulsecps:phl/kit3_3"
+    ]
+  },
+  "phl.hit0": {
+    "sounds": [
+      "pulsecps:phl/hit0"
+    ]
+  },
+  "phl.hit1": {
+    "sounds": [
+      "pulsecps:phl/hit1"
+    ]
+  },
+  "phl.hit2": {
+    "sounds": [
+      "pulsecps:phl/hit2"
+    ]
+  },
+  "phl.period1": {
+    "sounds": [
+      {
+        "name": "pulsecps:phl/period1",
+        "stream": true
+      }
+    ]
+  },
+  "phl.period2": {
+    "sounds": [
+      {
+        "name": "pulsecps:phl/period2",
+        "stream": true
+      }
+    ]
+  },
+  "phl.period3": {
+    "sounds": [
+      {
+        "name": "pulsecps:phl/period3",
+        "stream": true
+      }
+    ]
+  },
+  "phl.siren": {
+    "sounds": [
+      {
+        "name": "pulsecps:phl/siren",
+        "stream": true
+      }
+    ]
+  },
+  "phl.whistle": {
+    "sounds": [
+      "pulsecps:phl/whistle"
+    ]
+  },
+  "phl.inspect": {
+    "sounds": [
+      "pulsecps:phl/inspect"
+    ]
+  },
+  "phl.fan0": {
+    "sounds": [
+      "pulsecps:phl/fan0"
+    ]
+  },
+  "phl.fan1": {
+    "sounds": [
+      "pulsecps:phl/fan1"
+    ]
+  },
+  "phl.fan2": {
+    "sounds": [
+      "pulsecps:phl/fan2"
+    ]
+  },
+  "phl.fan3": {
+    "sounds": [
+      "pulsecps:phl/fan3"
+    ]
+  },
+  "phl.fan4": {
+    "sounds": [
+      "pulsecps:phl/fan4"
+    ]
+  },
+  "phl.fan5": {
+    "sounds": [
+      "pulsecps:phl/fan5"
+    ]
+  },
+  "phl.fan6": {
+    "sounds": [
+      "pulsecps:phl/fan6"
+    ]
+  },
+  "phl.fan7": {
+    "sounds": [
+      "pulsecps:phl/fan7"
+    ]
+  },
+  "phl.support_cue": {
+    "sounds": [
+      {
+        "name": "pulsecps:phl/kit0_0",
+        "stream": true
+      }
+    ]
+  }
+}

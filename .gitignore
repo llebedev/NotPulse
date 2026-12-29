@@ -1,0 +1,14 @@
+/.gradle/
+/build/
+/run/
+/out/
+/.idea/
+/.vscode/
+/logs/
+/crash-reports/
+*.iml
+*.log
+__pycache__/
+*.sqlite*
+.env
+*.key

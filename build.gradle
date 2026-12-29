@@ -1,0 +1,190 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+
+version = "${mod_version}+${minecraft_version}"
+group = 'io.github.pulsecps'
+
+repositories {
+    maven {
+        url = 'https://maven.maxhenkel.de/repository/public'
+        content { includeGroup 'de.maxhenkel.voicechat' }
+    }
+    maven {
+        url = 'https://maven.terraformersmc.com/releases/'
+        content { includeGroup 'com.terraformersmc' }
+    }
+    mavenCentral()
+}
+
+loom {
+    splitEnvironmentSourceSets()
+    runs {
+        client {
+            // Match the native access and stack settings in the Minecraft 26.3 version manifest.
+            vmArgs '-XX:StackShadowPages=32', '--enable-native-access=ALL-UNNAMED', '--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED'
+        }
+    }
+    mods {
+        pulsecps {
+            sourceSet sourceSets.main
+            sourceSet sourceSets.client
+        }
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+    if (project.hasProperty('svcJar')) clientCompileOnly files(project.property('svcJar'))
+    else clientCompileOnly('de.maxhenkel.voicechat:voicechat-api:2.6.27') { transitive = false }
+    clientCompileOnly("com.terraformersmc:modmenu:${modmenu_version}") { transitive = false }
+    if (!project.hasProperty('withoutMenu')) {
+        clientRuntimeOnly("com.terraformersmc:modmenu:${modmenu_version}") { transitive = false }
+    }
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.12.2'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.12.2'
+}
+
+processResources {
+    def v = project.version
+    inputs.property 'version', v
+    filesMatching('fabric.mod.json') { expand(version: v) }
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(25)
+    withSourcesJar()
+}
+tasks.withType(JavaCompile).configureEach {
+    options.release = 25
+    options.encoding = 'UTF-8'
+}
+tasks.withType(AbstractArchiveTask).configureEach {
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}
+test { useJUnitPlatform() }
+jar {
+    exclude 'io/github/pulseobserver/**'
+    from('LICENSE') { rename { 'LICENSE_pulsecps' } }
+}
+tasks.register('observerJar', Jar) {
+    archiveBaseName = 'pulse-observer'
+    from(sourceSets.main.output) { include 'io/github/pulseobserver/**' }
+    from('server/observer') { expand(version: project.version) }
+    from('LICENSE') { rename { 'LICENSE_pulseobserver' } }
+}
+assemble.dependsOn observerJar
+
+// Bake all combinations from the fallback pixel model. Each item still has exactly
+// one shaft, an optional decal and the same six independently animated charm pieces.
+def workshopAssets = layout.buildDirectory.dir('generated/workshop')
+def bakeWorkshop = tasks.register('bakeWorkshop') {
+    def assets = file('src/main/resources/assets/pulsecps')
+    inputs.dir(new File(assets,'models/item/phl'))
+    inputs.dir(new File(assets,'items/phl'))
+    outputs.dir(workshopAssets)
+    doLast {
+        def readJson = { path -> new groovy.json.JsonSlurper().parse(new File(assets,path+'.json')) }
+        def writeJson = { path, data ->
+            def dst = new File(workshopAssets.get().asFile,'assets/pulsecps/'+path+'.json')
+            dst.parentFile.mkdirs()
+            dst.setText(groovy.json.JsonOutput.toJson(data),'UTF-8')
+        }
+        def tint = { face,index ->
+            face.tintindex=index
+            face.texture='#paint'
+            face.uv=[13,1,15,3]
+        }
+        (1..3).each { decal ->
+            def holo=readJson("models/item/phl/decal_${decal}")
+            holo.textures.paint='pulsecps:item/phl/enamel'
+            holo.elements.eachWithIndex { el,i ->
+                // Keep the dark field behind the emblem.
+                if(i!=7)el.faces.values().each { face -> tint(face,i) }
+            }
+            writeJson("models/item/phl/holo_${decal}",holo)
+        }
+        (1..3).each { mask ->
+            def obj=readJson('models/item/phl/rink_pixel')
+            obj.remove('groups')
+            obj.textures.paint='pulsecps:item/phl/enamel'
+            def pieces=[]
+            // 0/1 are the owner's shaft and tape, 2/3 are their darker seams.
+            def stops=[0.95,1.65,2.1,2.55,3.0,3.45,3.9,4.35,4.8,5.25,13.6,14.0,14.9,15.2,
+                       15.75,15.84,16.39,16.48,17.03,17.12,17.67,17.76,18.31,18.40,18.95,19.04,19.55,19.95]
+            (1..<stops.size()).each { i ->
+                def lo=stops[i-1],hi=stops[i]
+                def piece=readJson('models/item/phl/rink_pixel').elements[0]
+                piece.from[1]=lo
+                piece.to[1]=hi
+                if(i>1)piece.faces.remove('down')
+                if(i<stops.size()-1)piece.faces.remove('up')
+                piece.faces.each { side,face ->
+                    if(side!='up' && side!='down'){
+                        face.uv[1]=(19.95-hi)/2
+                        face.uv[3]=(19.95-lo)/2
+                        if((mask & 1)!=0 && i>=2 && i<=12){
+                            boolean seam=i==11 || (i<=9 && i%2==0 && (side=='east' || side=='west'))
+                            tint(face,seam?2:0)
+                        }
+                        if((mask & 2)!=0 && i>=14 && hi<=19.55)tint(face,i%2==0?1:3)
+                    }
+                }
+                pieces.add(piece)
+            }
+            obj.elements=pieces+obj.elements.drop(1)
+            writeJson("models/item/phl/paint_${mask}",obj)
+        }
+        ['stick'].each { skin ->
+            (0..3).each { decal -> (0..3).each { charm ->
+                def id="${skin}_${decal}_${charm}"
+                (1..7).each { flags ->
+                    int paint=flags & 3
+                    if(flags<4 || decal>0){
+                        def item=readJson("items/phl/${id}")
+                        def parts=item.model.models
+                        if(paint)parts[0].model='pulsecps:item/phl/'+'paint_'+paint
+                        if(flags>=4)parts[1].model="pulsecps:item/phl/holo_${decal}"
+                        writeJson("items/phl/finish${flags}/${id}",item)
+                    }
+                }
+            }}
+        }
+    }
+}
+processResources {
+    from(bakeWorkshop)
+    exclude 'assets/pulsecps/sounds/phl/goal*.ogg', 'assets/pulsecps/**/altai_*', 'assets/pulsecps/**/dragons_*'
+}
+jar {
+    exclude 'assets/pulsecps/forge/detail/**', 'assets/pulsecps/textures/phl/forge_detail.png'
+}
+
+// A separate client entrypoint and an explicit allowlist. No league resources or full updater.
+def compileLite = tasks.register('compileLiteJava', JavaCompile) {
+    source fileTree('src/lite/java') { include '**/*.java' }
+    source fileTree('src/main/java/io/github/pulsecps') {
+        include 'ClickMeter.java', 'Cadence.java', 'ImpulseRun.java', 'RhythmEvidence.java',
+                'Relay.java', 'NameFlow.java', 'CpsTrack.java'
+    }
+    source fileTree('src/client/java/io/github/pulsecps') {
+        include 'ReplayBridge.java', 'ReplayMixins.java',
+                'mixin/AvatarMixin.java', 'mixin/SdlTimeMixin.java',
+                'mixin/FlashRecordMixin.java', 'mixin/FlashZipMixin.java', 'mixin/ReplayWriteMixin.java'
+    }
+    classpath = sourceSets.client.compileClasspath - sourceSets.main.output
+    destinationDirectory = layout.buildDirectory.dir('classes/java/lite')
+    javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(25) }
+    options.compilerArgs.add('-proc:none')
+}
+tasks.register('liteJar', Jar) {
+    archiveBaseName = 'notpulse-lite'
+    from(compileLite.flatMap { it.destinationDirectory })
+    from('src/lite/resources') { filesMatching('fabric.mod.json') { expand(version: project.version) } }
+    from('src/main/resources/assets/pulsecps/icon.png') { into 'assets/notpulselite' }
+    from('LICENSE') { rename { 'LICENSE_notpulselite' } }
+}
+assemble.dependsOn liteJar

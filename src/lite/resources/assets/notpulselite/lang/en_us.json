@@ -1,0 +1,14 @@
+{
+  "key.pulsecps.toggle": "Show other players’ CPS",
+  "pulse.othersOn": "Other players’ CPS shown",
+  "pulse.othersOff": "Other players’ CPS hidden",
+  "pulse.online.title": "NotPulse Lite in multiplayer",
+  "pulse.online.detail": "Enabling sharing sends your UUID and CPS to cps.shimsk.ru, plus a flag and rhythm summary if triggered. The service may keep history. Other NotPulse players see your CPS and flag by your name.",
+  "pulse.online.accept": "Enable sharing",
+  "pulse.online.leave": "Disable sharing",
+  "pulse.error.save": "Could not write settings",
+  "key.category.notpulselite.main": "NotPulse Lite",
+  "pulse.offline": "Cannot reach cps.shimsk.ru. Retrying.",
+  "pulse.connected": "CPS sharing restored",
+  "key.pulsecps.sharing": "Configure CPS sharing"
+}

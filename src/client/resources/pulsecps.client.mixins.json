@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "io.github.pulsecps.mixin",
+  "plugin": "io.github.pulsecps.ReplayMixins",
+  "compatibilityLevel": "JAVA_25",
+  "client": ["BoatOutlineMixin", "PuckTickMixin", "RinkCameraMixin", "RinkViewMixin", "RinkHudMixin", "RinkInputMixin", "TeamFontMixin", "SupportChatMixin", "MouseMixin", "StickMixin", "StickLayers", "StickModelMixin", "StickPrintMixin", "AvatarMixin", "SdlTimeMixin", "GlassMixin", "GoalReplayMixin", "FlashRecordMixin", "FlashZipMixin", "ReplayWriteMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

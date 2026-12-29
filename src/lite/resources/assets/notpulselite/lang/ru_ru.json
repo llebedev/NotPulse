@@ -1,0 +1,14 @@
+{
+  "key.pulsecps.toggle": "Показывать CPS других игроков",
+  "pulse.othersOn": "CPS других игроков видны",
+  "pulse.othersOff": "CPS других игроков скрыты",
+  "pulse.online.title": "NotPulse Lite в сетевой игре",
+  "pulse.online.detail": "При включении обмена NotPulse Lite отправляет ваш UUID и CPS на cps.shimsk.ru. При срабатывании проверки передаются метка и сводка ритма кликов. Сервис может хранить историю. Игроки с NotPulse видят CPS и метку у вашего ника.",
+  "pulse.online.accept": "Включить обмен",
+  "pulse.online.leave": "Отключить обмен",
+  "pulse.error.save": "Не удалось записать настройки",
+  "key.category.notpulselite.main": "NotPulse Lite",
+  "pulse.offline": "Нет связи с cps.shimsk.ru. Повторяем подключение.",
+  "pulse.connected": "Обмен CPS восстановлен",
+  "key.pulsecps.sharing": "Настроить обмен CPS"
+}
