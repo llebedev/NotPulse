@@ -13,7 +13,8 @@ final class LeaguePlus {
     String name="";
     Match report;
     int page,careerPage,first,second;
-    boolean compare,face;
+    boolean compare;
+    String face="";
     boolean locker,export,bets,authors;
     final GoalDesk goals;
     private boolean playing;
@@ -29,6 +30,7 @@ final class LeaguePlus {
         if(bets)return Map.of("forecast",java.util.List.of(0,0));
         if(compare && first>0 && second>0)return Map.of("forecast",java.util.List.of(first,second));
         if(!name.isEmpty())return Map.of("profile",name,"careerPage",careerPage);
+        if(u.myProfile() && self()!=null)return Map.of("profile",self().name(),"careerPage",careerPage);
         if(report!=null)return Map.of("protocolView",Map.of("game",report.id(),"page",page,"export",export));
         if(locker && cases.section==2 && cases.editor.picking)return Map.of("collection",cases.editor.page,"decals",true);
         if(u.inMarket())return Map.of("market",u.market.query());
@@ -49,22 +51,20 @@ final class LeaguePlus {
         if(u.inMarket())return u.market.back();
         return locker && cases.back();
     }
-    void reset(){compare=bets=authors=false;goals.reset();if(playing)leave();name="";report=null;export=false;locker=false;cases.reset();}
+    void reset(){careerPage=0;compare=bets=authors=false;goals.reset();if(playing)leave();name="";report=null;export=false;locker=false;cases.reset();}
     boolean overlay(){return compare || authors || bets || !name.isEmpty() || report!=null || playing;}
     boolean draw(PulseCanvas c,double mouse){
-        face=false;
+        face="";
         if(!overlay())return false;
         if(authors){goals.draw(c);return true;}
         if(bets){u.daily.bets(c);return true;}
         if(playing){pong(c,mouse);return true;}
-        u.btn("‹   Назад",L,94,121,this::back);
+        if(name.isEmpty())u.btn("‹   Назад",L,94,121,this::back);
         if(state==null){u.hint("Войдите в лигу",189);return true;}
         if(compare){LeagueCards.compare(this,c);return true;}
         if(!name.isEmpty()){
             var p=state.profile();
             if(p==null || !p.name().equalsIgnoreCase(name)){u.hint("Загружаем профиль…",189);return true;}
-            c.fitRight(String.join("   /   ",p.clubs()),R,113,558,16,SEMI,SUB);
-            face=true;
             LeagueCards.profile(this,c,p);
             return true;
         }

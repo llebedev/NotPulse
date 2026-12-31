@@ -6,9 +6,9 @@ import java.awt.geom.*;
 
 /** Physical-pixel drawing shared by the league pages. */
 final class LeagueArt {
-    static final int GLASS=0xb709131c, RAIL=0x73050b13, WASH=0x10000000,
+    static final int GLASS=0xd0121c28, RAIL=0x91070e19, WASH=0x10000000,
             RECESS=0x43030b12, STROKE=0x25d1f6ff, EDGE_LIGHT=0x44efffff,
-            PRIMARY=0xfff3f8fc, MUTED=0xffb5c5d2, GHOST=0xff9aafbe;
+            PRIMARY=0xfff3f8fc, MUTED=0xffc7d4e0, GHOST=0xff9aafbe;
     private static void line(Graphics2D g,double... coords){
         Path2D p=new Path2D.Double();
         p.moveTo(coords[0],coords[1]);
@@ -118,7 +118,7 @@ final class LeagueArt {
         c.box(0,0,1000,586,24,GLASS);
         Graphics2D g=(Graphics2D)c.g.create();
         g.clip(rounded(0,0,1000,586,24));
-        g.setPaint(new GradientPaint(0,0,color(alpha(c.raw,16)),580,510,color(WASH)));
+        g.setPaint(new GradientPaint(100,0,color(0x102e5271),480,576,color(0x3805101c)));
         g.fillRect(0,0,1000,586);
         g.setColor(color(RAIL));g.fillRect(0,0,202,586);
         g.dispose();

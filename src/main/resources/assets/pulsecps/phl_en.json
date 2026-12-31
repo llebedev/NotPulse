@@ -1796,5 +1796,16 @@
   "Оценка по результатам матчей. Состав и ставки не учитываются.": "Based on results only. Lineups and bets do not affect the forecast.",
   "игр": "games",
   "Цветной след за движущейся шайбой исчезнет за полсекунды.": "A colored trail follows the puck and fades in half a second.",
-  "Коньки оставляют следы, а при торможении летит ледяная крошка. Скорость не меняется.": "See skate marks and ice spray when braking. Movement speed stays the same."
+  "Коньки оставляют следы, а при торможении летит ледяная крошка. Скорость не меняется.": "See skate marks and ice spray when braking. Movement speed stays the same.",
+  "Карточка игрока": "Player card",
+  "Лёд": "Ice",
+  "Бронза": "Bronze",
+  "Серебро": "Silver",
+  "Элита": "Elite",
+  "Управление": "Account",
+  "Лучшая серия": "Best streak",
+  "Пока нет OVR": "Not rated",
+  "Гол + пас": "Points",
+  "Команд": "Teams",
+  "Доля побед": "Win rate"
 }

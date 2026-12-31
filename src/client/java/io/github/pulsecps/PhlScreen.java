@@ -26,7 +26,12 @@ final class PhlScreen extends Screen {
         0xff9662e2,0xff66789a,0xff148bb7,0xff00a789,0xffd68622,0xff7959d6,0xffc8822c,0xff168070,0xff58758b};
     private static final String[] GEAR_TABS={"Оформление","Хват и удар","Осмотр"};
     private static final String[] SOUND_TABS={"Сигналы","Реплики","Громкость"};
-    private int soundTab,dragging=-1;
+    private int soundTab,dragging=-1,profileTab;
+    boolean myProfile(){return tab==3;}
+    double cardLight(){
+        if(!PulseClient.settings.motion || callback!=null || mx<PlayerCard.X || mx>PlayerCard.X+278 || my<94 || my>508)return 0;
+        return mx-PlayerCard.X+1;
+    }
     static PhlScreen shortcut(){return new PhlScreen(false);}
     static final int A=0xff87c5ff,B=0xffff9388, TRACK=Crystal.WELL, HAIR=Crystal.RULE;
     final PulseTexture tex=new PulseTexture("league");
@@ -254,14 +259,14 @@ final class PhlScreen extends Screen {
         if(confirmDiscard(()->page(next)))return;
         closePalette();pen=null;paintDesk=null;extra.reset();extra.locker=next==CASES;
         if(next==MARKET)market.reset();
-        if(next==TOP || next==CASES || next==MARKET)refreshClubs();
+        if(next==3 || next==TOP || next==CASES || next==MARKET)refreshClubs();
         ranks.back();
         desk.close();workshop=false;sampleBoard=false;closeArena();gesturePage=false;
         exitPack();
         if(next!=tab || tab==STICK || tab==SOUND){direction=Integer.compare(row(next),row(tab));change=System.nanoTime();}
         soundTab=0;
         if(next==SOUND)arenaPage=true;
-        tab=next;page=0;focus=-1;quick=false;gameMode=0;
+        tab=next;profileTab=0;page=0;focus=-1;quick=false;gameMode=0;
         if(tab==2)teams(match()==null || !match().active());
         if(tab==STICK){gearPage(2);refreshClubs();}
     }
@@ -408,7 +413,7 @@ final class PhlScreen extends Screen {
                 case 4->"матчи архив протокол результат mvp голосование";
                 case MARKET->"рынок торговля купить продать обмен лот PHL";
                 case 1->"камера шайбы карта льда поле тепловая";
-                case 3->"койны монеты клан тег похвала профиль";
+                case 3->"койны монеты клан тег похвала профиль карточка карьера OVR";
                 case 6->"разминка игры пинг понг шахматы";
                 case 8->"интерфейс hud табло отображение скрыть обводка лодка шайба эффект при голе автоповтор";
                 case DAILY->"задания награды получить заработать PHL койны монеты";
@@ -563,6 +568,7 @@ final class PhlScreen extends Screen {
         return classic()?497:542;
     }
     private void sub(int n){
+        if(tab==3){profileTab=n;focus=-1;redraw=0;return;}
         if(tab==CASES){
             direction=Integer.compare(n,extra.cases.section);
             if(direction!=0)change=System.nanoTime();
@@ -723,7 +729,10 @@ final class PhlScreen extends Screen {
         LeagueArt.surface(c);
         if(classic())classicRail();else iosRail();
         var me=self();
-        c.fit(TABS[tab],L,41,tab==STICK||tab==TOP||tab==CASES||tab==SOUND||tab==2?154:320,25,BOLD,FG);
+        if(!extra.name.isEmpty()){
+            btn("‹   Назад",L,22,121,extra::back);
+            c.text("Карточка игрока",375,41,23,BOLD,FG);
+        }else c.fit(TABS[tab],L,41,tab==STICK||tab==TOP||tab==CASES||tab==SOUND||tab==2?154:320,25,BOLD,FG);
         if(!extra.overlay()){
         if(tab==0 || tab==4)desk.header(tab==0);
         if(tab==0){
@@ -732,7 +741,7 @@ final class PhlScreen extends Screen {
         }
         if(tab==CASES)segments(new String[]{"Кейсы","Мои вещи","Наклейки"},extra.cases.section);
         if(tab==2 && me!=null)teamTabs();
-        if(tab==3 && me!=null)btn("Моя карточка",524,22,224,()->extra.show(me.name()));
+        if(tab==3 && me!=null)segments(new String[]{"Карьера","Управление","Матчи"},profileTab);
         if(tab==TOP && self()!=null)segments(Rankings.ROLES,ranks.position);
         if(tab==STICK && paintDesk!=null)PixelBrush.modes(this,c,paintDesk.pixel(),paintDesk::mode,false);
         if(tab==STICK && pen!=null && palette==null)PixelBrush.modes(this,c,pen.pixel(),pen::mode,true);
@@ -784,6 +793,11 @@ final class PhlScreen extends Screen {
             tip("Открыть табло. Время пойдёт только после пуска таймера судьёй.");
         }
         String note=message();
+        if(!extra.name.isEmpty() || tab==3 && profileTab==0 && self()!=null){
+            if(note.isEmpty() || note.equals("Готово"))PlayerCard.legend(c,state==null?null:state.profile());
+            else c.fit(note,L,555,719,15,MEDIUM,SOFT);
+            return;
+        }
         if(note.isEmpty())note=busy()?"Ждём ответ лиги…":switch(tab){
             case 0->state!=null && state.tips()!=null && state.tips().enabled()?label(tipPlayer)+"   Типнуть игрока    ·    Осталось "+state.tips().left()+" / 3":label(open)+"   Меню лиги      Esc   Назад";
             case 1->label(camera)+"   Камера шайбы      ·      Нажмите на игрока, чтобы увидеть его карту";
@@ -1411,38 +1425,39 @@ final class PhlScreen extends Screen {
     void profile(){
         var me=self();
         if(me==null){intro();return;}
-        if(classic()){
-            profileFrame(L,98,289,54,10,hot(L,98,289,54,()->extra.show(me.name())));
-            c.icon("arrow",L+270,124,16,SUB);
-            c.fit(me.name(),L+13,124,237,22,BOLD,FG);
-        }else{
-            double view=heat("profile.open",hot(L,98,289,54,()->extra.show(me.name())));
-            tip("Посмотреть мой профиль в рейтинге.");
-            profileFrame(L-7,97,298,54,16,view>.1);
-            c.dot(L+21,124,20,alpha(c.accent,39));
-            LeagueArt.glyph(c,3,L+21,124,c.accent);
-            c.fit(me.name(),L+54,124,211,22,BOLD,FG);
-            c.icon("arrow",L+273+view*3,124,16,SUB);
+        var player=state.profile();
+        boolean loaded=player!=null && player.name().equalsIgnoreCase(me.name());
+        if(profileTab==0){
+            if(loaded)LeagueCards.profile(extra,c,player);
+            else hint("Загружаем профиль…",259);
+            return;
         }
-        c.text(me.rank()+"     /     "+me.wins()+" поб.",L,161,16,SEMI,c.accent);
-        c.text("Похвалы   "+me.praised(),L,192,15,MEDIUM,SUB);
-        icon("coin",L+12,233,23,AMBER);
-        c.fit(me.coins()+" PHL",L+35,233,135,18,BOLD,AMBER);
-        btn("Торговля",L+175,214,106,()->openMarket(0));
-        if(me.ref()){
-            btn("Выдать себе",L,261,132,()->grantAmount(me.name()));
-            action("Выдать игроку",L+140,261,141,this::grantPlayer);
+        if(loaded)LeagueCards.card(extra,c,player);
+        if(profileTab==1){
+            c.fit(me.name(),549,115,247,26,BOLD,FG);
+            c.fitRight(me.rank(),R,115,154,16,SEMI,c.accent);
+            c.rect(549,147,421,1,HAIR);
+            icon("coin",565,185,26,AMBER);
+            c.fit(me.coins()+" PHL",590,185,190,21,BOLD,AMBER);
+            btn("Торговля",804,166,166,()->openMarket(0));
+            if(me.ref()){
+                btn("Выдать себе",549,223,198,()->grantAmount(me.name()));
+                action("Выдать игроку",759,223,211,this::grantPlayer);
+            }
+            int tagY=me.ref()?314:260;
+            c.rect(549,tagY-30,421,1,HAIR);
+            c.text("Тег клана",549,tagY,15,MEDIUM,SUB);
+            c.fit(me.tag().isEmpty()?"—":me.tag(),549,tagY+29,227,20,SEMI,FG);
+            btn("Изменить тег",804,tagY-5,166,()->{
+                dialog("Тег клана • до 10 букв или цифр",me.tag(),10,"Сохранить",s->command("tag",s));
+                allowEmpty=true;hintText="Чтобы снять тег, оставьте поле пустым.";
+            });
+            c.rect(549,tagY+62,421,1,HAIR);
+            c.text(me.plus()?"PHLPlus   Активна":"PHLPlus",549,tagY+94,18,BOLD,me.plus()?AMBER:FG);
+            c.text("Особый знак и реплика о голе.",549,tagY+128,16,MEDIUM,SOFT);
+            c.text("Доступ выдаёт администратор.",549,tagY+155,15,MEDIUM,SUB);
+            return;
         }
-        int tagY=me.ref()?329:297;
-        c.text("Тег клана   "+(me.tag().isEmpty()?"—":me.tag()),L,tagY,15,MEDIUM,SUB);
-        btn("Изменить тег",L,tagY+21,281,()->{
-            dialog("Тег клана • до 10 букв или цифр",me.tag(),10,"Сохранить",s->command("tag",s));
-            allowEmpty=true;hintText="Чтобы снять тег, оставьте поле пустым.";
-        });
-        c.text(me.plus()?"PHLPlus   Активна":"PHLPlus",L,420,17,BOLD,me.plus()?AMBER:FG);
-        c.text("Особый знак и реплика о голе.",L,452,14,MEDIUM,SUB);
-        c.text("Доступ выдаёт администратор.",L,478,14,MEDIUM,SUB);
-        c.rect(534,105,1,390,HAIR);
         int x=561,n=0;
         c.text(me.ref()?"Мои матчи и судейство":"Мои матчи",x,124,20,SEMI,FG);
         for(var m:state.history()){
@@ -2459,13 +2474,14 @@ final class PhlScreen extends Screen {
         if(!quick && classic())graphics.fill(0,0,width,height,PulseCanvas.alpha(BLACK,(int)(alpha*72)));
         if(quick)tex.blit(graphics,x0,y0,gui);
         else tex.menu(graphics,x0,y0,gui,PulseClient.settings,mouseX/(double)width,mouseY/(double)height,(float)(alpha*(.54+.46*reveal)));
-        if(callback==null && !quick && extra.face && !extra.name.isEmpty() && exit==0){
+        if(callback==null && !quick && !extra.face.isEmpty() && exit==0 && tipGame==0){
             var pose=graphics.pose();
             pose.pushMatrix();
             pose.scale(1f/gui);
             pose.translate((float)x0,(float)y0);
             pose.scale((float)zoom);
-            PulseAlerts.head(graphics,extra.name,386,175+(int)Math.round(faceOffset),96);
+            pose.translate(0,(float)faceOffset);
+            PlayerCard.portrait(graphics,extra.face);
             pose.popMatrix();
         }
         if(callback==null)GoalReplay.draw(graphics,minecraft,x0);

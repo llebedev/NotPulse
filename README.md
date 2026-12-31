@@ -25,7 +25,7 @@ PHL uses a shared service at cps.shimsk.ru. Referees control the clock and recor
 
 ## Player cards and ice effects
 
-Open PHL with **Home**. Click your profile, then **My card**, or select a player from the standings. Cards show career results, the longest winning streak, MVP awards after voting closes and documented roster changes. A dash means the date or rating is unavailable. The face uses the live skin when available and a default head otherwise.
+Open PHL with **Home**. Open **Profile → Career** or select a player from the standings. Use **Account** for your balance, tag and referee controls. **Matches** lists your recent games. Cards show career results, the longest winning streak, MVP awards after voting closes and documented roster changes. A dash means the date or rating is unavailable. The portrait uses the live skin when available and a default head otherwise. Card finishes depend on OVR. Bronze covers 50–69, Silver 70–79, Gold 80–93 and Elite 94–99. Ice is for unrated players. The standings show the same ratings and still sort by role stats.
 
 * **OVR** is a role-based score capped at 99. For skaters the primary total is goals for attackers or assists for playmakers. The other total has 55% weight. The formula is `round(50 + 49 × (1 − exp(−weightedTotal / 22)))`. Goalies use save share with a prior of 15 saves in 20 shots and the recorded goals-against average. Save share carries 72% weight. This is a career indicator and rewards match volume.
 * **Teams → Compare** shows Elo, wins, games and head-to-head results. Ratings start at 1500 with K = 32. The win estimate uses completed results under the same team names. It scales the difference from 50% by the less experienced team's game count divided by five, capped at one. With no history on either side the baseline is 50%. The prediction screen shows the same estimate separately from the coin pool. It is an estimate, with no adjustment for current lineups.
@@ -43,11 +43,11 @@ Outside vanilla spectator mode, the camera is also available from the stands. Ac
 
 **Камера шайбы** работает на площадке 53 × 29. В «Карте льда» задайте центр или используйте поле матча. Нажмите **I** на трибуне, мышью подберите ракурс. Камера плавно меняет высоту, учитывает препятствия и игроков. Для выхода снова нажмите **I**. Персонаж остаётся на месте. Камера доступна с трибун в обычном режиме, если вы не в составе активного матча. Режим наблюдателя Minecraft также поддерживается. Уточните правила сервера перед включением.
 
-В профиле нажмите **Моя карточка**. В ней видны OVR по роли, результаты, лучшая серия побед, MVP и история переходов. В **Командах** нажмите **Сравнить**. Прогноз по завершённым матчам также виден в ставках. Без истории у одной из команд оценка начинается с 50%. В мастерской стрелками под клюшкой выберите обмотку и сохраните оформление. След шайбы и эффекты льда выключаются отдельно.
+Откройте **Профиль → Карьера**. В карточке видны OVR по роли, результаты, лучшая серия побед, MVP и история переходов. Бронза даётся за 50–69 OVR, серебро за 70–79, золото за 80–93 и элита за 94–99. Без рейтинга карточка ледяная. Баланс и тег находятся в разделе **Управление**. В **Командах** нажмите **Сравнить**. Прогноз по завершённым матчам также виден в ставках. Без истории у одной из команд оценка начинается с 50%. В мастерской стрелками под клюшкой выберите обмотку и сохраните оформление. След шайбы и эффекты льда выключаются отдельно.
 
 ## Build from source
 
-Use a JDK 25 installation. Run `./gradlew build` on Linux or macOS and `.\gradlew.bat build` on Windows. The first build downloads dependencies. Artifacts appear in `build/libs`. The client files are `notpulse-2.50.0+26.3.jar` and `notpulse-lite-2.50.0+26.3.jar`. The separate observer artifact is for server owners and is not required by either client.
+Use a JDK 25 installation. Run `./gradlew build` on Linux or macOS and `.\gradlew.bat build` on Windows. The first build downloads dependencies. Artifacts appear in `build/libs`. The client files are `notpulse-2.50.1+26.3.jar` and `notpulse-lite-2.50.1+26.3.jar`. The separate observer artifact is for server owners and is not required by either client.
 
 This repository contains client and observer source, build scripts and tests. The hosted league backend, production configuration, player data and credentials are excluded.
 

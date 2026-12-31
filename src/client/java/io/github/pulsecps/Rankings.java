@@ -104,8 +104,9 @@ final class Rankings {
         if(b==null || b.position()!=position || !search.equals(b.search())){ui.hint("Загружаем рейтинг…",184);return;}
         int goals=keeper?573:731,assists=keeper?660:875;
         c.text("№",L+13,157,14,SEMI,SUB);
-        c.text(keeper?"Игрок  /  Команда":"Игрок",L+65,157,14,SEMI,SUB);
-        if(!keeper)c.text("Команда",L+250,157,14,SEMI,SUB);
+        c.center("OVR",L+69,157,14,BOLD,SUB);
+        c.text(keeper?"Игрок  /  Команда":"Игрок",L+104,157,14,SEMI,SUB);
+        if(!keeper)c.text("Команда",L+288,157,14,SEMI,SUB);
         c.right("Голы",goals,157,14,SEMI,position==0?c.accent:SUB);
         c.right("Передачи",assists,157,14,SEMI,position==1?c.accent:SUB);
         if(keeper){
@@ -126,11 +127,15 @@ final class Rankings {
                 double heat=ui.heat("rank."+y,over);
                 if(mine || heat>0)c.box(L,y-19,R-L,38,13,alpha(mine?c.raw:WHITE,(int)((mine?26:0)+22*heat)));
             }
-            c.text(""+r.place(),L+13,y,16,BOLD,r.place()<=3?AMBER:SUB);
+            c.fit(""+r.place(),L+8,y,35,16,BOLD,switch(r.place()){
+                case 1->CardRating.Series.GOLD.text;case 2->CardRating.Series.SILVER.text;case 3->CardRating.Series.BRONZE.text;default->SUB;});
+            int ovr=CardRating.rating(r);
+            var tier=CardRating.series(ovr);
+            c.center(ovr==0?"—":""+ovr,L+69,y,18,BOLD,tier.text);
             String team=r.team()==null || r.team().isBlank()?"Без команды":r.team();
-            c.fit(r.name(),L+65,keeper?y-8:y,keeper?214:178,keeper?15:16,SEMI,mine?c.accent:FG);
-            c.fit(team,keeper?L+65:L+250,keeper?y+9:y,keeper?213:182,keeper?13:15,MEDIUM,SOFT);
-            if(over)ui.tip(r.name()+"  ·  "+team);
+            c.fit(r.name(),L+104,keeper?y-8:y,keeper?184:174,keeper?15:16,SEMI,mine?c.accent:FG);
+            c.fit(team,keeper?L+104:L+288,keeper?y+9:y,keeper?184:144,keeper?13:15,MEDIUM,SOFT);
+            if(over)ui.tip(r.name()+"  ·  "+team+"  ·  "+tier.title);
             c.right(""+r.goals(),goals,y,16,SEMI,position==0?c.accent:SOFT);
             c.right(""+r.assists(),assists,y,16,SEMI,position==1?c.accent:SOFT);
             if(keeper){
