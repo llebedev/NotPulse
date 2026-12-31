@@ -41,6 +41,7 @@ public final class PuckRenderer {
             }
         }
         motion.tick(boat.tickCount,boat.getX(),boat.getY(),boat.getZ(),clearance,boat.getHurtTime(),boat.getHurtDir());
+        RinkIce.puck(boat);
         return motion;
     }
 

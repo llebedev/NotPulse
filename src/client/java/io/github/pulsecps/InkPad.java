@@ -150,7 +150,7 @@ final class InkPad {
         var clip=c.g.getClip();
         c.g.clip(rounded(L,y,348,77,12));
         var onStick=new Style(base.shaft(),base.tape(),false,false,0,state.me(),self().name(),
-                base.finish(),code,base.mural(),base.pixels());
+                base.finish(),code,base.mural(),base.pixels(),base.wrap());
         if(code!=null)preview.viewport(c,view,onStick,0,prefs.model(),prefs.dragons(),L,y,348,77);
         else c.center("Вид на клюшке",406,y+39,16,MEDIUM,SUB);
         c.g.setClip(clip);

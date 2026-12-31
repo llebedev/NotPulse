@@ -114,6 +114,7 @@ public final class PulseClient implements ClientModInitializer {
         boolean wasReplay=ReplayBridge.active();
         ReplayBridge.tick(mc);
         Phl.tick(mc);
+        RinkIce.tick(mc);
         if (mc.player != current || wasReplay!=ReplayBridge.active()) {
             current = mc.player;
             clicks.clear();

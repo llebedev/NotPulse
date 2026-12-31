@@ -86,7 +86,7 @@ final class PulseAlerts {
     private static long latest,lastChime;
     private static Card shown,clickable;
     private static double bx,by,bw,bh;
-    private static void head(GuiGraphicsExtractor graphics,String name,int x,int y,int size){
+    static void head(GuiGraphicsExtractor graphics,String name,int x,int y,int size){
         var conn=Minecraft.getInstance().getConnection();
         var player=conn==null?null:conn.getPlayerInfo(name);
         var skin=player==null?DefaultPlayerSkin.get(UUID.nameUUIDFromBytes(("OfflinePlayer:"+name).getBytes(java.nio.charset.StandardCharsets.UTF_8))):player.getSkin();

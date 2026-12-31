@@ -61,9 +61,15 @@ final class DailyDesk {
         Daily d=state.daily();
         if(game!=null && game.active()){
             c.text("Матч №"+game.id(),L,185,16,SEMI,SUB);
-            c.fit(game.home(),L,233,388,29,BOLD,FG);
+            c.fit(game.home(),L,233,284,27,BOLD,FG);
             c.text("против",L,274,16,MEDIUM,SUB);
-            c.fit(game.away(),L,315,388,29,BOLD,FG);
+            c.fit(game.away(),L,315,284,27,BOLD,FG);
+            Forecast f=state.forecast();
+            if(f!=null && f.ids()[0]==0 && game.home().equals(f.names()[0]) && game.away().equals(f.names()[1])){
+                c.fitRight(f.home()+"%",615,233,94,26,BOLD,c.accent);
+                c.fitRight((100-f.home())+"%",615,315,94,26,BOLD,AMBER);
+                c.fit("Прогноз Elo   ·   "+f.games()[0]+" / "+f.games()[1]+" игр"+(Math.min(f.games()[0],f.games()[1])<5?"   ·   Мало данных":""),L,357,390,15,MEDIUM,SUB);
+            }
             if(game.phase().equals("announced")){
                 long a=d.pools()[0],b=d.pools()[1];
                 c.text("Общий банк   "+(a+b)+" PHL",L,398,17,SEMI,SOFT);

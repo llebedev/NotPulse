@@ -8,11 +8,12 @@ import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
 final class LeaguePlus {
-    private final PhlScreen u;
+    final PhlScreen u;
     final Cases cases;
     String name="";
     Match report;
-    int page;
+    int page,careerPage,first,second;
+    boolean compare,face;
     boolean locker,export,bets,authors;
     final GoalDesk goals;
     private boolean playing;
@@ -25,7 +26,9 @@ final class LeaguePlus {
     LeaguePlus(PhlScreen ui){u=ui;cases=new Cases(u);goals=new GoalDesk(u);}
     Map<String,Object> query(){
         if(authors)return Map.of("goalDesk",Map.of("page",goals.page));
-        if(!name.isEmpty())return Map.of("profile",name);
+        if(bets)return Map.of("forecast",java.util.List.of(0,0));
+        if(compare && first>0 && second>0)return Map.of("forecast",java.util.List.of(first,second));
+        if(!name.isEmpty())return Map.of("profile",name,"careerPage",careerPage);
         if(report!=null)return Map.of("protocolView",Map.of("game",report.id(),"page",page,"export",export));
         if(locker && cases.section==2 && cases.editor.picking)return Map.of("collection",cases.editor.page,"decals",true);
         if(u.inMarket())return Map.of("market",u.market.query());
@@ -34,10 +37,11 @@ final class LeaguePlus {
         if(u.needsInk())return Map.of("inkArt",true);
         return Map.of();
     }
-    void show(String nick){name=nick;refreshClubs();}
+    void show(String nick){name=nick;careerPage=0;refreshClubs();}
     void show(Match game){report=game;page=0;refreshClubs();}
     boolean back(){
         if(authors){if(!goals.back())authors=false;return true;}
+        if(compare){compare=false;return true;}
         if(bets){bets=false;return true;}
         if(playing){leave();return true;}
         if(!name.isEmpty()){name="";return true;}
@@ -45,36 +49,23 @@ final class LeaguePlus {
         if(u.inMarket())return u.market.back();
         return locker && cases.back();
     }
-    void reset(){bets=authors=false;goals.reset();if(playing)leave();name="";report=null;export=false;locker=false;cases.reset();}
-    boolean overlay(){return authors || bets || !name.isEmpty() || report!=null || playing;}
+    void reset(){compare=bets=authors=false;goals.reset();if(playing)leave();name="";report=null;export=false;locker=false;cases.reset();}
+    boolean overlay(){return compare || authors || bets || !name.isEmpty() || report!=null || playing;}
     boolean draw(PulseCanvas c,double mouse){
+        face=false;
         if(!overlay())return false;
         if(authors){goals.draw(c);return true;}
         if(bets){u.daily.bets(c);return true;}
         if(playing){pong(c,mouse);return true;}
         u.btn("‹   Назад",L,94,121,this::back);
         if(state==null){u.hint("Войдите в лигу",189);return true;}
+        if(compare){LeagueCards.compare(this,c);return true;}
         if(!name.isEmpty()){
             var p=state.profile();
             if(p==null || !p.name().equalsIgnoreCase(name)){u.hint("Загружаем профиль…",189);return true;}
             c.fitRight(String.join("   /   ",p.clubs()),R,113,558,16,SEMI,SUB);
-            c.box(L,156,R-L,151,18,TRACK);
-            c.dot(315,230,51,alpha(c.raw,30));
-            c.center(name.substring(0,1).toUpperCase(java.util.Locale.ROOT),315,230,49,BOLD,c.accent);
-            c.fit((p.tag().isBlank()?"":"["+p.tag()+"]  ")+p.name(),394,202,402,30,BOLD,FG);
-            c.text((p.plus()?"PHL+    ·    ":"")+(p.registered()?p.online()?"В сети":"Не в сети":"Без клиента PHL"),394,244,16,SEMI,p.online()?c.accent:SUB);
-            c.text(p.wins()+" побед    ·    "+p.praised()+" похвал",394,274,15,MEDIUM,SOFT);
-            if(p.registered() && self()!=null && !p.name().equalsIgnoreCase(self().name()))
-                u.btn("Автограф",810,212,137,()->u.confirm("Попросить автограф у "+name+"?",()->command("askink",p.name())));
-            Result r=p.stats();
-            if(r==null){u.hint("Статист ещё не добавил показатели игрока.",361);return true;}
-            c.text(Rankings.ROLES[r.position()]+"    /    № "+r.place(),L,351,21,BOLD,FG);
-            String[] labels={"Голы","Передачи","КН","Пропущено","Отбито"};
-            String[] vals={""+r.goals(),""+r.assists(),r.coefficient(),""+r.conceded(),""+r.saves()};
-            u.rule(382);
-            for(int i=0;i<(r.position()==2?5:2);i++){
-                c.text(labels[i],L+151*i,414,15,MEDIUM,SUB);c.text(vals[i],L+151*i,458,28,BOLD,c.accent);
-            }
+            face=true;
+            LeagueCards.profile(this,c,p);
             return true;
         }
         if(match()!=null && report.id()==match().id())report=match();

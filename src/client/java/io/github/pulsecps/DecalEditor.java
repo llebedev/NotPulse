@@ -366,7 +366,7 @@ final class DecalEditor {
         camera();
         if(sprite!=null || selected==null){
             var base=self().design();
-            var style=new Style(base.shaft(),base.tape(),base.holo(),false,0,base.author(),base.signature(),layout(f),base.drawing(),base.mural(),base.pixels());
+            var style=new Style(base.shaft(),base.tape(),base.holo(),false,0,base.author(),base.signature(),layout(f),base.drawing(),base.mural(),base.pixels(),base.wrap());
             preview.viewport(c,view,style,self().charm(),prefs.model(),prefs.dragons(),L,TOP_Y,WIDTH,HEIGHT);
             if(layers.size()>1)preview.highlight(c,active,L,TOP_Y,DENSITY);
         }else c.center("Загружаем наклейку…",601,263,18,SEMI,SUB);

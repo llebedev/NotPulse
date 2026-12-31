@@ -47,8 +47,8 @@ public final class Phl {
         MatchOverlay.Options overlay=new MatchOverlay.Options();
         String stick=DEFAULT_STICK;
         boolean customStick;
-        int localShaft=-1,localTape=-1;
-        Style localStyle(){return new Style(localShaft,localTape,false,false,0,0,"");}
+        int localShaft=-1,localTape=-1,localWrap;
+        Style localStyle(){return new Style(localShaft,localTape,false,false,0,0,"").withWrap(localWrap);}
         int model(){return 0;}
         boolean dragons(){return false;}
         int grip,shot,voiceVolume=80,hitVolume=60,arenaVolume=60,organVolume=55;

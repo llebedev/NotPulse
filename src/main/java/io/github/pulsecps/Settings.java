@@ -22,7 +22,7 @@ public final class Settings {
     static final int[] ACCENTS={0xff5fe2bc, 0xffff9055, 0xffaf92ff, 0xff75baff, 0xffff88a8, 0xffffd168};
     public int accent = 0;
     public boolean useCustomAccent, boatOutline;
-    public boolean puck=true;
+    public boolean puck=true,puckTrail=true,iceFx=true;
     public int customAccent = ACCENTS[0], boatGlow = 75;
 
     // Width is in tenths of a pixel, before distance scaling.

@@ -75,7 +75,7 @@ final class StickerArt {
         var f=style.finish();
         if(id<=0 || f==null || f.size()==0 || f.sticker()!=null)return style;
         return new Style(style.shaft(),style.tape(),style.holo(),style.tracking(),style.goals(),style.author(),
-                style.signature(),new Finish(stock(id),f.paint(),f.x(),f.y(),f.size(),f.angle(),f.zone(),f.face()),style.drawing(),style.mural(),style.pixels());
+                style.signature(),new Finish(stock(id),f.paint(),f.x(),f.y(),f.size(),f.angle(),f.zone(),f.face()),style.drawing(),style.mural(),style.pixels(),style.wrap());
     }
     private static BufferedImage legacy(int id){
         String key="legacy"+id;

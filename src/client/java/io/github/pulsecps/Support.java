@@ -25,6 +25,7 @@ public final class Support {
         spray=PulseClient.bind(category,"spray",InputConstants.KEY_R);
         cheer=PulseClient.bind(category,"cheer",InputConstants.KEY_Y);
         RinkSprays.install();
+        RinkIce.install();
     }
     static void reset(){lastCheer=0;RinkSprays.clear();}
     static String tag(String name){

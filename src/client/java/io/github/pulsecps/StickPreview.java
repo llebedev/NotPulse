@@ -272,7 +272,7 @@ final class StickPreview {
                 float u0=vertices[l+6]+skin.tile(mat.slot()),v0=vertices[l+7]+(blade?skin.v():0);
                 float du=vertices[m+6]-vertices[l+6],dv=vertices[m+7]-vertices[l+7];
                 float eu=vertices[n+6]-vertices[l+6],ev=vertices[n+7]-vertices[l+7];
-                int tint=blade && skin.foil()?StickGear.foil((int)(vertices[l+6]*34),phase+vertices[l+7]*2.2f):color;
+                int tint=blade && skin.foil()?StickGear.foil((int)(vertices[l+6]*34),phase+vertices[l+7]*2.2f):skin.band(mat.slot(),color,vertices,l,m,n);
                 for(int y=top;y<=bottom;y++)for(int x=left;x<=right;x++){
                     float rx=x+.5f-a.x,ry=y+.5f-a.y;
                     float t=(rx*ey-ry*ex)/area,u=(ry*dx-rx*dy)/area;

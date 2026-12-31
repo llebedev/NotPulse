@@ -44,30 +44,37 @@ final class PhlApi {
     }
     record Crate(String code,String title,String kind,int price,List<Drop> items){}
     record Locker(int total,int page,List<Drop> items,Drop prize,List<Crate> cases,Finish finish,boolean decals){}
-    record Profile(String name,String tag,int wins,int praised,boolean online,boolean plus,boolean registered,List<String> clubs,Result stats){}
+    record Profile(String name,String tag,int wins,int praised,boolean online,boolean plus,boolean registered,List<String> clubs,Result stats,int overall,Career career){}
+    record Move(String label,String kind,double at){}
+    record Career(int games,int wins,int streak,int mvp,double debut,List<String> teams,List<Move> moves,int total,int page){}
+    record Forecast(int[] ids,String[] names,int home,int[] games,int[] wins,int[] elo,int[] head){}
     record Event(int period,int elapsed,int side,String kind,String info){}
     record Report(int game,int total,int page,List<Event> events,List<Event> allEvents){}
     record Table(String status,String done,int side,String[] names,int[] score,double[] pads,double x,double y,double vx,double vy,double delay){}
-    record Style(int shaft,int tape,boolean holo,boolean tracking,int goals,int author,String signature,Finish finish,String drawing,String mural,String pixels){
+    record Style(int shaft,int tape,boolean holo,boolean tracking,int goals,int author,String signature,Finish finish,String drawing,String mural,String pixels,int wrap){
+        Style(int shaft,int tape,boolean holo,boolean tracking,int goals,int author,String signature,Finish finish,String drawing,String mural,String pixels){
+            this(shaft,tape,holo,tracking,goals,author,signature,finish,drawing,mural,pixels,0);
+        }
+        Style withWrap(int value){return new Style(shaft,tape,holo,tracking,goals,author,signature,finish,drawing,mural,pixels,value);}
         Style(int shaft,int tape,boolean holo,boolean tracking,int goals,int author,String signature,Finish finish,String drawing){
             this(shaft,tape,holo,tracking,goals,author,signature,finish,drawing,null,null);
         }
         Style withMural(String art){return withPaint(art,pixels);}
-        Style withPaint(String art,String grid){return new Style(shaft,tape,holo,tracking,goals,author,signature,finish,drawing,art,grid);}
+        Style withPaint(String art,String grid){return new Style(shaft,tape,holo,tracking,goals,author,signature,finish,drawing,art,grid,wrap);}
         Style(int shaft,int tape,boolean holo,boolean tracking,int goals,int author,String signature,Finish finish){
             this(shaft,tape,holo,tracking,goals,author,signature,finish,null);
         }
-        Style withFinish(Finish f){return new Style(shaft,tape,holo,tracking,goals,author,signature,f,drawing,mural,pixels);}
+        Style withFinish(Finish f){return new Style(shaft,tape,holo,tracking,goals,author,signature,f,drawing,mural,pixels,wrap);}
         Style(int shaft,int tape,boolean holo,boolean tracking,int goals,int author,String signature){
             this(shaft,tape,holo,tracking,goals,author,signature,null);
         }
         Style dressed(){
             // An equipped finish supplies defaults per part. -1 alone means "use the base".
             if(finish==null || finish.paint==null || shaft>=0 && tape>=0)return this;
-            return new Style(shaft<0?finish.paint.shaft:shaft,tape<0?finish.paint.tape:tape,holo,tracking,goals,author,signature,finish,drawing,mural,pixels);
+            return new Style(shaft<0?finish.paint.shaft:shaft,tape<0?finish.paint.tape:tape,holo,tracking,goals,author,signature,finish,drawing,mural,pixels,wrap);
         }
         static final Style STOCK=new Style(-1,-1,false,false,0,0,"");
-        String encode(){return shaft+":"+tape+":"+(holo?1:0)+":"+(tracking?1:0)+":"+author;}
+        String encode(){return shaft+":"+tape+":"+(holo?1:0)+":"+(tracking?1:0)+":"+author+":"+wrap;}
         String counter(){return String.format(Locale.ROOT,"%04d",goals);}
         int flags(int decal){return (shaft>=0?1:0)|(tape>=0?2:0)|(holo && decal>0?4:0);}
     }
@@ -190,7 +197,7 @@ final class PhlApi {
     record TipFeed(int game,boolean enabled,int left,List<TipEvent> events){}
     record State(double now,int me,List<Player> players,Match match,List<Match> history,Sound sound,List<Club> clubs,
                  List<SupportPack> supports,int supportPrice,List<Spray> sprays,Cheer cheer,Map<Integer,Map<String,String>> media,Receipt receipt,List<Ink> autographs,Ranking ranking,String statCode,List<Numbered> sticks,String serial,List<String> rack,
-                 Profile profile,Report report,Locker collection,ArenaSignal arena,Market market,List<String> missingSticks,Daily daily,Gift gift,int payout,GoalList goalDesk,TipFeed tips){
+                 Profile profile,Report report,Locker collection,ArenaSignal arena,Market market,List<String> missingSticks,Daily daily,Gift gift,int payout,GoalList goalDesk,TipFeed tips,Forecast forecast){
         List<Ink> ink(){return autographs==null?List.of():autographs;}
         String benchLine(double t){
             if(match.advantages!=null && !match.advantages.isEmpty()){

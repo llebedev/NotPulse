@@ -732,6 +732,7 @@ final class PhlScreen extends Screen {
         }
         if(tab==CASES)segments(new String[]{"Кейсы","Мои вещи","Наклейки"},extra.cases.section);
         if(tab==2 && me!=null)teamTabs();
+        if(tab==3 && me!=null)btn("Моя карточка",524,22,224,()->extra.show(me.name()));
         if(tab==TOP && self()!=null)segments(Rankings.ROLES,ranks.position);
         if(tab==STICK && paintDesk!=null)PixelBrush.modes(this,c,paintDesk.pixel(),paintDesk::mode,false);
         if(tab==STICK && pen!=null && palette==null)PixelBrush.modes(this,c,pen.pixel(),pen::mode,true);
@@ -1216,7 +1217,7 @@ final class PhlScreen extends Screen {
 
     private int clubId,clubPage,memberPage;
     private String homeRef="",awayRef="";
-    boolean needsClubs(){return tab==2 && (library || supporting);}
+    boolean needsClubs(){return extra.compare || tab==2 && (library || supporting);}
     private void teams(boolean saved){
         exitPack();
         supporting=false;library=saved;page=0;focus=-1;redraw=0;
@@ -1265,20 +1266,21 @@ final class PhlScreen extends Screen {
         }
         double left=motion.at("club.tab",slot,185);
         if(classic()){
-            c.box(394+left*120,23,120,36,9,alpha(c.accent,38));
+            c.box(394+left*90,23,90,36,9,alpha(c.accent,38));
         }else{
-            Crystal.choice(c,394+left*120,23,120,36);
+            Crystal.choice(c,394+left*90,23,90,36);
         }
-        String[] titles={"Состав матча","Команды лиги","Наборы клуба"};
-        for(int i=0;i<3;i++){
-            int n=i,x=394+120*i;
-            boolean over=hot(x,22,120,38,()->{
+        String[] titles={"Состав","Клубы","Наборы","Сравнить"};
+        for(int i=0;i<4;i++){
+            int n=i,x=394+90*i;
+            boolean over=hot(x,22,90,38,()->{
+                if(n==3){extra.compare=true;refreshClubs();return;}
                 direction=Integer.compare(n,slot);if(direction!=0)change=System.nanoTime();
                 teams(n!=0);
                 if(n==2){supporting=true;library=false;}
             });
             tip(HelpBubble.phl(titles[i]));
-            c.center(titles[i],x+60,41,14,SEMI,slot==i?c.accent:over?FG:SUB);
+            c.center(titles[i],x+45,41,14,SEMI,slot==i?c.accent:over?FG:SUB);
         }
     }
     void createClub(){
@@ -1583,7 +1585,8 @@ final class PhlScreen extends Screen {
     private static final int[] SAMPLE={0xffa5aebb,0xff71ffe4,0xffff6271,0xffffcf34};
     private int equipped(int slot){return self()==null?0:Math.clamp(slot==0?self().sticker():self().charm(),0,3);}
     private static final int[] PAINTS={0x252A37,0xF5F6F2,0x76E6C6,0x56B9F7,0x886AFF,0xFF75B0,0xF35044,0xFD8629,0xFDD568};
-    private int shaft,tape,signer,inkPage,styleOwner=-1;
+    private double faceOffset;
+    private int shaft,tape,wrap,signer,inkPage,styleOwner=-1;
     private String signature="",drawing;
     private boolean holo,track;
     private Style currentStyle(){return self()==null?prefs.localStyle():self().design();}
@@ -1591,12 +1594,12 @@ final class PhlScreen extends Screen {
         closePalette();
         var s=currentStyle();
         styleOwner=self()==null?0:self().id();
-        shaft=s.shaft();tape=s.tape();signer=s.author();signature=s.signature();drawing=s.drawing();holo=s.holo();track=s.tracking();
+        shaft=s.shaft();tape=s.tape();wrap=s.wrap();signer=s.author();signature=s.signature();drawing=s.drawing();holo=s.holo();track=s.tracking();
     }
     private Style draft(){
         if(state!=null && signer!=0)for(var a:state.ink())
             if(!a.incoming() && signer==a.id() && a.drawing()!=null)drawing=a.drawing();
-        return new Style(shaft,tape,holo,track,currentStyle().goals(),signer,signature,currentStyle().finish(),drawing,currentStyle().mural(),currentStyle().pixels());
+        return new Style(shaft,tape,holo,track,currentStyle().goals(),signer,signature,currentStyle().finish(),drawing,currentStyle().mural(),currentStyle().pixels(),wrap);
     }
     private void paint(boolean grip,int rgb){if(grip)tape=rgb;else shaft=rgb;}
     private StylePicker palette;
@@ -1792,7 +1795,13 @@ final class PhlScreen extends Screen {
     }
     private void stickChoices(){
         c.center("NotPulse",398,119,17,SEMI,FG);
-        c.center("Пиксельная модель",398,490,14,MEDIUM,SUB);
+        if(workshop && !inFit() && gearSlot==2 && palette==null){
+            String[] patterns={"Сплошная","Полосы","Двойная","Короткая","Кольца"};
+            btn("‹",244,471,42,()->wrap=(wrap+4)%5);
+            btn("›",510,471,42,()->wrap=(wrap+1)%5);
+            c.center("Обмотка",398,479,13,MEDIUM,SUB);
+            c.center(patterns[Math.clamp(wrap,0,4)],398,499,16,SEMI,FG);
+        }else c.center("Пиксельная модель",398,490,14,MEDIUM,SUB);
     }
     boolean needsRack(){return tab==STICK && !inFit() && pen==null && paintDesk==null && workshop && gearSlot==4;}
     private String selectedSerial;
@@ -1948,10 +1957,10 @@ final class PhlScreen extends Screen {
         else decoration(me,l);
         rule(457);
         if(me==null && !prefs.join && gearSlot==2){
-            if(shaft!=prefs.localShaft || tape!=prefs.localTape){
+            if(shaft!=prefs.localShaft || tape!=prefs.localTape || wrap!=prefs.localWrap){
                 btn("Отменить",l,474,124,palette==null?this::resetStyle:this::cancelPalette);
                 action("Сохранить у себя",729,474,241,()->{
-                    prefs.localShaft=shaft;prefs.localTape=tape;save();resetStyle();
+                    prefs.localShaft=shaft;prefs.localTape=tape;prefs.localWrap=wrap;save();resetStyle();
                 });
                 tip("Эти цвета видны только вам. В PHL используются цвета профиля.");
             }else c.fit("Локальные цвета видны только вам",l,493,374,15,MEDIUM,SUB);
@@ -2231,7 +2240,7 @@ final class PhlScreen extends Screen {
         boolean over=enabled && hot(x-8,y-22,width+16,44,action);
         if(over)tip(HelpBubble.phl(title));
         if(!enabled && mx>=x-8 && mx<x+width+8 && my>=y-22 && my<y+22){
-            help.target(x,y-22,width,44,mx);help.offer("Сначала включите табло матча вверху слева.");
+            help.target(x,y-22,width,44,mx);help.offer(title.equals("След шайбы")?"Сначала включите шайбу.":"Сначала включите табло матча вверху слева.");
         }
         String id="display."+x+"."+y;
         double hover=motion.at(id+".hover",over?1:0,0,135);
@@ -2277,8 +2286,10 @@ final class PhlScreen extends Screen {
         btn(sampleBoard?"‹   Эффекты":"Пример табло",809,92,161,()->sampleBoard=!sampleBoard);
         c.rect(right,138,wide,1,HAIR);
         displayRow("CPS других игроков",right,168,wide,s.showOthers,true,()->globalDisplay(v->v.showOthers=!s.showOthers));
-        displayRow("Шайба вместо лодки",right,219,wide,s.puck,true,()->globalDisplay(v->v.puck=!s.puck));
-        displayRow("Обводка лодки",right,270,wide,s.boatOutline,true,()->globalDisplay(v->v.boatOutline=!s.boatOutline));
+        displayRow("Шайба",right,219,166,s.puck,true,()->globalDisplay(v->v.puck=!s.puck));
+        displayRow("След шайбы",right+188,219,wide-188,s.puckTrail,s.puck,()->globalDisplay(v->v.puckTrail=!s.puckTrail));
+        displayRow("Физика льда",right+188,270,wide-188,s.iceFx,true,()->globalDisplay(v->v.iceFx=!s.iceFx));
+        displayRow("Обводка лодки",right,270,166,s.boatOutline,true,()->globalDisplay(v->v.boatOutline=!s.boatOutline));
         c.rect(right,302,wide,1,HAIR);
         if(!sampleBoard){
             displayRow("Видеть чужие клюшки",right,330,wide,prefs.otherSticks,true,()->{
@@ -2401,7 +2412,8 @@ final class PhlScreen extends Screen {
             double shift=PulseClient.settings.motion && change!=0?Math.pow(1-Math.clamp((ns-change)/210e6,0,1),3):0;
             boolean direct=tab==STICK && (dyeDrag!=0 || pen!=null || paintDesk!=null || inFit()) || tab==CASES && extra.cases.section==2;
             if(direct)shift=0;
-            c.g.translate(0,direct?0:14*direction*shift+7*(1-reveal));
+            faceOffset=direct?0:14*direction*shift+7*(1-reveal);
+            c.g.translate(0,faceOffset);
             c.g.setComposite(java.awt.AlphaComposite.SrcOver.derive((float)(1-.62*shift)));
             if(!extra.draw(c,my) && !desk.draw(c,inWorld()))switch(tab){
                 case DAILY->daily.draw(c);
@@ -2447,6 +2459,15 @@ final class PhlScreen extends Screen {
         if(!quick && classic())graphics.fill(0,0,width,height,PulseCanvas.alpha(BLACK,(int)(alpha*72)));
         if(quick)tex.blit(graphics,x0,y0,gui);
         else tex.menu(graphics,x0,y0,gui,PulseClient.settings,mouseX/(double)width,mouseY/(double)height,(float)(alpha*(.54+.46*reveal)));
+        if(callback==null && !quick && extra.face && !extra.name.isEmpty() && exit==0){
+            var pose=graphics.pose();
+            pose.pushMatrix();
+            pose.scale(1f/gui);
+            pose.translate((float)x0,(float)y0);
+            pose.scale((float)zoom);
+            PulseAlerts.head(graphics,extra.name,386,175+(int)Math.round(faceOffset),96);
+            pose.popMatrix();
+        }
         if(callback==null)GoalReplay.draw(graphics,minecraft,x0);
     }
     @Override public boolean mouseClicked(MouseButtonEvent e,boolean twice){

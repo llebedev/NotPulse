@@ -16,12 +16,20 @@ class StickDyeTest {
                 assertEquals(tape<0?BASE.tape():tape,shown.tape());
                 assertEquals(raw.finish(),shown.finish());
                 assertEquals(shown,shown.dressed());
-                assertEquals(raw.encode(),shaft+":"+tape+":1:1:3");
+                assertEquals(raw.encode(),shaft+":"+tape+":1:1:3:0");
                 assertEquals(26,shown.goals());
                 assertEquals("grid",shown.pixels());
                 assertEquals("sig",shown.drawing());
                 assertEquals("art",shown.mural());
             }
+    }
+    @Test void tapePatternSurvivesPaintAndLegacySaves(){
+        for(int i=0;i<5;i++){
+            Style style=Style.STOCK.withWrap(i).withFinish(FINISH).withPaint("p","g").dressed();
+            assertEquals(i,JSON.fromJson(JSON.toJson(style),Style.class).wrap());
+            assertTrue(style.encode().endsWith(":"+i));
+        }
+        assertEquals(0,JSON.fromJson("{\"tape\":15}",Style.class).wrap());
     }
     @Test void plainStickKeepsStockFlags(){
         assertSame(Style.STOCK,Style.STOCK.dressed());

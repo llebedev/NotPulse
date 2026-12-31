@@ -50,6 +50,21 @@ final class ForgeRenderer implements SpecialModelRenderer<ForgeRenderer.Draw> {
         float u(){return (foil()?320:altai?160:0)/512f;}
         float v(){return sticker/8f;}
         float tile(String slot){return slot.equals("Blade")?u():altai && slot.equals("BladeEdge")?.3125f:0;}
+        // The grip shares one atlas strip. Tint each existing ring without extra geometry.
+        int band(String slot,int base,float[] v,int a,int b,int c){
+            if(style.wrap()==0 || !(slot.equals("Grip") || slot.equals("Thread")))return base;
+            float u=(v[a+6]+v[b+6]+v[c+6])*512/3;
+            int ring=Math.clamp((int)((u-27)/24.48),0,6);
+            int dye=style.tape()>=0?style.tape():altai?0xf18a32:0xe3eeed;
+            int contrast=((dye>>16)*3+((dye>>8)&255)*6+(dye&255))>1340?0x202c38:0xe4eff5;
+            return switch(style.wrap()){
+                case 1 -> ring%2==1?contrast:base;
+                case 2 -> ring==2 || ring==3?contrast:base;
+                case 3 -> ring<3?(style.shaft()<0?0x405469:style.shaft()):base;
+                case 4 -> slot.equals("Thread")?contrast:base;
+                default -> base;
+            };
+        }
         int color(StickMesh.Material mat){
             int dye=style.tape()>=0?style.tape():altai?0xf18a32:0xe3eeed;
             return switch(mat.slot()){
@@ -126,6 +141,7 @@ final class ForgeRenderer implements SpecialModelRenderer<ForgeRenderer.Draw> {
             var v=part.vertices();
             var ix=part.indices();
             for(int i=0;i<ix.length;i+=3){
+                int band=skin.band(mat.slot(),rgb,v,ix[i],ix[i+1],ix[i+2]);
                 // EntitySolid uses QUADS. A repeated last index encodes one triangle
                 // without a second face, overlap or reliance on a driver polygon offset.
                 for(int j=0;j<4;j++){
@@ -133,7 +149,7 @@ final class ForgeRenderer implements SpecialModelRenderer<ForgeRenderer.Draw> {
                     float nx=v[k+3],ny=v[k+4],nz=v[k+5];
                     float spec=Math.max(0,nx*x+ny*y+nz*z);
                     spec*=spec;spec*=spec;spec*=spec;
-                    int tint=holo?StickGear.foil((int)(v[k+6]*34),phase+.55f*x+v[k+7]*2.2f):rgb;
+                    int tint=holo?StickGear.foil((int)(v[k+6]*34),phase+.55f*x+v[k+7]*2.2f):band;
                     out.addVertex(pose,v[k]/16,v[k+1]/16,v[k+2]/16)
                             .setColor(light(tint,spec*spec*amount)).setUv(v[k+6]+du,v[k+7]+dv)
                             .setOverlay(overlay).setLight(light).setNormal(pose,nx,ny,nz);
