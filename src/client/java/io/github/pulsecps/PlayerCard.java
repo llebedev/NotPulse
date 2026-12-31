@@ -146,6 +146,24 @@ final class PlayerCard {
         c.g.setClip(clip);c.g.setTransform(tf);
     }
 
+    static void miniature(PulseCanvas c,LinePlayer player,int x,double y,double hover){
+        var tier=series(player.overall());
+        var tf=c.g.getTransform();var clip=c.g.getClip();
+        c.g.translate(x,y);c.g.scale(TeamCompare.SCALE,TeamCompare.SCALE);
+        c.g.clip(CUT);
+        foil(c,tier,hover>0?hover*235:0);
+        jersey(c,tier);
+        lettering(c,player.overall()==0?"—":""+player.overall(),56,94,69,87,tier.ink);
+        lettering(c,"OVR",56,151,35,85,tier.ink);
+        String name=player.name();
+        if(name.length()>11)name=name.substring(0,10)+"…";
+        lettering(c,name,139,256,43,246,tier.ink);
+        c.rect(27,293,224,2,alpha(tier.ink,103));
+        String role=player.position()<0?"Без роли":Rankings.ROLES[player.position()];
+        lettering(c,LeagueText.show(role),139,333,36,221,tier.ink);
+        c.g.setTransform(tf);c.g.setClip(clip);
+    }
+
     private static void face(GuiGraphicsExtractor g,Identifier skin,int u,int v,int w,int h,int tint){
         g.blit(RenderPipelines.GUI_TEXTURED,skin,0,0,u,v,w,h,8,8,64,64,tint);
         g.blit(RenderPipelines.GUI_TEXTURED,skin,0,0,u+32,v,w,h,8,8,64,64,tint);

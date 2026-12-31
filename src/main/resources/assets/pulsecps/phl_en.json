@@ -1440,7 +1440,7 @@
   "Состав матча": "Match roster",
   "Состав меняют капитан и судья": "The captain and the referee change their squad",
   "Состав на матч": "Match roster",
-  "Состав пока пуст": "Empty roster",
+  "Состав пока пуст": "Empty lineup",
   "Составы": "Rosters",
   "Составы закрыты": "Rosters locked",
   "Сохранено": "Saved",
@@ -1807,5 +1807,18 @@
   "Пока нет OVR": "Not rated",
   "Гол + пас": "Points",
   "Команд": "Teams",
-  "Доля побед": "Win rate"
+  "Доля побед": "Win rate",
+  "Без роли": "Unassigned",
+  "Сравнение команд": "Team comparison",
+  "Сравнить составы": "Compare lineups",
+  "С рейтингом": "Rated",
+  "Заявка на матч": "Match lineup",
+  "Составы клубов": "Club rosters",
+  "Elo и средний OVR": "Elo and average OVR",
+  "Elo и составы": "Elo and lineups",
+  "Только Elo": "Elo only",
+  "Личные встречи": "Head to head",
+  "Нажмите на карточку игрока": "Select a player card",
+  "Открыть профиль": "Open profile",
+  "Обновите сервер PHL": "Update the PHL server"
 }

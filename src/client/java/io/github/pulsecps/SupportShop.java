@@ -20,7 +20,7 @@ final class SupportShop {
     private static final int ROWS=5;
     private static final SupportPack EXAMPLE=new SupportPack(TeamMedia.DEMO,"Полярис");
 
-    private void crest(PulseCanvas c,int id,int x,int y,int size){
+    void crest(PulseCanvas c,int id,int x,int y,int size){
         var logo=TeamMedia.image(id,"logo");
         if(logo!=null){c.g.drawImage(logo,x,y,size,size,null);return;}
         if(atlas==null){

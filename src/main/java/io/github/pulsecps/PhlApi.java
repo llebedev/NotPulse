@@ -47,7 +47,15 @@ final class PhlApi {
     record Profile(String name,String tag,int wins,int praised,boolean online,boolean plus,boolean registered,List<String> clubs,Result stats,int overall,Career career){}
     record Move(String label,String kind,double at){}
     record Career(int games,int wins,int streak,int mvp,double debut,List<String> teams,List<Move> moves,int total,int page){}
-    record Forecast(int[] ids,String[] names,int home,int[] games,int[] wins,int[] elo,int[] head){}
+    record LinePlayer(String name,int overall,int position){}
+    record Lineup(int club,List<LinePlayer> players,int rated,double average){
+        String rating(){return rated==0?"—":String.format(Locale.ROOT,"%.1f",average);}
+    }
+    record Forecast(int[] ids,String[] names,int home,int[] games,int[] wins,int[] elo,int[] head,
+                    Lineup[] lineups,boolean fixture,int base){
+        boolean hasLineups(){return lineups!=null && lineups.length==2;}
+        boolean hasRatings(){return hasLineups() && lineups[0].rated()>0 && lineups[1].rated()>0;}
+    }
     record Event(int period,int elapsed,int side,String kind,String info){}
     record Report(int game,int total,int page,List<Event> events,List<Event> allEvents){}
     record Table(String status,String done,int side,String[] names,int[] score,double[] pads,double x,double y,double vx,double vy,double delay){}

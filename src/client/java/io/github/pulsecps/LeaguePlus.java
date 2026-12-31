@@ -14,6 +14,8 @@ final class LeaguePlus {
     Match report;
     int page,careerPage,first,second;
     boolean compare;
+    final TeamCompare comparison=new TeamCompare();
+    void compareTeams(){compare=true;comparison.reset();refreshClubs();}
     String face="";
     boolean locker,export,bets,authors;
     final GoalDesk goals;
@@ -27,9 +29,9 @@ final class LeaguePlus {
     LeaguePlus(PhlScreen ui){u=ui;cases=new Cases(u);goals=new GoalDesk(u);}
     Map<String,Object> query(){
         if(authors)return Map.of("goalDesk",Map.of("page",goals.page));
+        if(!name.isEmpty())return Map.of("profile",name,"careerPage",careerPage);
         if(bets)return Map.of("forecast",java.util.List.of(0,0));
         if(compare && first>0 && second>0)return Map.of("forecast",java.util.List.of(first,second));
-        if(!name.isEmpty())return Map.of("profile",name,"careerPage",careerPage);
         if(u.myProfile() && self()!=null)return Map.of("profile",self().name(),"careerPage",careerPage);
         if(report!=null)return Map.of("protocolView",Map.of("game",report.id(),"page",page,"export",export));
         if(locker && cases.section==2 && cases.editor.picking)return Map.of("collection",cases.editor.page,"decals",true);
@@ -43,10 +45,10 @@ final class LeaguePlus {
     void show(Match game){report=game;page=0;refreshClubs();}
     boolean back(){
         if(authors){if(!goals.back())authors=false;return true;}
+        if(!name.isEmpty()){name="";refreshClubs();return true;}
         if(compare){compare=false;return true;}
         if(bets){bets=false;return true;}
         if(playing){leave();return true;}
-        if(!name.isEmpty()){name="";return true;}
         if(report!=null){report=null;export=false;return true;}
         if(u.inMarket())return u.market.back();
         return locker && cases.back();
@@ -54,14 +56,14 @@ final class LeaguePlus {
     void reset(){careerPage=0;compare=bets=authors=false;goals.reset();if(playing)leave();name="";report=null;export=false;locker=false;cases.reset();}
     boolean overlay(){return compare || authors || bets || !name.isEmpty() || report!=null || playing;}
     boolean draw(PulseCanvas c,double mouse){
-        face="";
+        face="";comparison.visible.clear();
         if(!overlay())return false;
         if(authors){goals.draw(c);return true;}
-        if(bets){u.daily.bets(c);return true;}
+        if(bets && !compare){u.daily.bets(c);return true;}
         if(playing){pong(c,mouse);return true;}
-        if(name.isEmpty())u.btn("‹   Назад",L,94,121,this::back);
+        if(!compare && name.isEmpty())u.btn("‹   Назад",L,94,121,this::back);
         if(state==null){u.hint("Войдите в лигу",189);return true;}
-        if(compare){LeagueCards.compare(this,c);return true;}
+        if(compare && name.isEmpty()){comparison.draw(this,c);return true;}
         if(!name.isEmpty()){
             var p=state.profile();
             if(p==null || !p.name().equalsIgnoreCase(name)){u.hint("Загружаем профиль…",189);return true;}

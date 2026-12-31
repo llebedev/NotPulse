@@ -1,6 +1,6 @@
 # NotPulse · Privacy / Конфиденциальность
 
-Applies to NotPulse and NotPulse Lite 2.50.1. Older versions can have different sharing and update behavior. This document describes the client and the connected services the client uses. It does not cover the Minecraft server you join or unrelated mods.
+Applies to NotPulse and NotPulse Lite 2.51.0. Older versions can have different sharing and update behavior. This document describes the client and the connected services the client uses. It does not cover the Minecraft server you join or unrelated mods.
 
 ## Выбор игрока
 

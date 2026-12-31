@@ -401,6 +401,7 @@ final class PhlScreen extends Screen {
         list.add(new Jump("Осмотр клюшки",STICK,"анимации трюки",()->sub(2)));
         list.add(new Jump("Сигналы арены",SOUND,"сирена старт свисток войс",null));
         list.add(new Jump("Реплики",SOUND,"колесо фраз",()->sub(1)));
+        list.add(new Jump("Сравнение команд",2,"шансы на победу прогноз OVR Elo VS",extra::compareTeams));
         list.add(new Jump("Наборы клуба",2,"поддержка команд граффити бандлы значок логотип звуки",()->{teams(true);supporting=true;library=false;}));
         list.add(new Jump("Состав на матч",2,"игроки",()->teams(false)));
         list.add(new Jump("Стиль меню",-1,"ios классика классический вид оформление тема",this::switchAppearance));
@@ -732,6 +733,9 @@ final class PhlScreen extends Screen {
         if(!extra.name.isEmpty()){
             btn("‹   Назад",L,22,121,extra::back);
             c.text("Карточка игрока",375,41,23,BOLD,FG);
+        }else if(extra.compare){
+            btn(extra.bets?"‹   К ставкам":"‹   Назад",L,22,141,extra::back);
+            c.text("Сравнение команд",396,41,23,BOLD,FG);
         }else c.fit(TABS[tab],L,41,tab==STICK||tab==TOP||tab==CASES||tab==SOUND||tab==2?154:320,25,BOLD,FG);
         if(!extra.overlay()){
         if(tab==0 || tab==4)desk.header(tab==0);
@@ -796,6 +800,11 @@ final class PhlScreen extends Screen {
         if(!extra.name.isEmpty() || tab==3 && profileTab==0 && self()!=null){
             if(note.isEmpty() || note.equals("Готово"))PlayerCard.legend(c,state==null?null:state.profile());
             else c.fit(note,L,555,719,15,MEDIUM,SOFT);
+            return;
+        }
+        if(extra.compare){
+            if(note.isEmpty() || note.equals("Готово"))note=extra.comparison.hint();
+            c.fit(note,L,555,730,15,MEDIUM,SOFT);
             return;
         }
         if(note.isEmpty())note=busy()?"Ждём ответ лиги…":switch(tab){
@@ -1211,7 +1220,7 @@ final class PhlScreen extends Screen {
         btn("›",924,91,46,()->{if((page+1)*step<total)page++;});
     }
     private boolean library,supporting;
-    private final SupportShop shop=new SupportShop();
+    final SupportShop shop=new SupportShop();
     private TeamEditor teamEditor;
     void editPack(Club club){
         exitPack();
@@ -1231,7 +1240,7 @@ final class PhlScreen extends Screen {
 
     private int clubId,clubPage,memberPage;
     private String homeRef="",awayRef="";
-    boolean needsClubs(){return extra.compare || tab==2 && (library || supporting);}
+    boolean needsClubs(){return extra.compare && !extra.bets || tab==2 && (library || supporting);}
     private void teams(boolean saved){
         exitPack();
         supporting=false;library=saved;page=0;focus=-1;redraw=0;
@@ -1288,7 +1297,7 @@ final class PhlScreen extends Screen {
         for(int i=0;i<4;i++){
             int n=i,x=394+90*i;
             boolean over=hot(x,22,90,38,()->{
-                if(n==3){extra.compare=true;refreshClubs();return;}
+                if(n==3){extra.compareTeams();return;}
                 direction=Integer.compare(n,slot);if(direction!=0)change=System.nanoTime();
                 teams(n!=0);
                 if(n==2){supporting=true;library=false;}
@@ -2474,14 +2483,15 @@ final class PhlScreen extends Screen {
         if(!quick && classic())graphics.fill(0,0,width,height,PulseCanvas.alpha(BLACK,(int)(alpha*72)));
         if(quick)tex.blit(graphics,x0,y0,gui);
         else tex.menu(graphics,x0,y0,gui,PulseClient.settings,mouseX/(double)width,mouseY/(double)height,(float)(alpha*(.54+.46*reveal)));
-        if(callback==null && !quick && !extra.face.isEmpty() && exit==0 && tipGame==0){
+        if(callback==null && !quick && (!extra.face.isEmpty() || !extra.comparison.visible.isEmpty()) && exit==0 && tipGame==0){
             var pose=graphics.pose();
             pose.pushMatrix();
             pose.scale(1f/gui);
             pose.translate((float)x0,(float)y0);
             pose.scale((float)zoom);
             pose.translate(0,(float)faceOffset);
-            PlayerCard.portrait(graphics,extra.face);
+            if(!extra.face.isEmpty())PlayerCard.portrait(graphics,extra.face);
+            else extra.comparison.portraits(graphics);
             pose.popMatrix();
         }
         if(callback==null)GoalReplay.draw(graphics,minecraft,x0);
